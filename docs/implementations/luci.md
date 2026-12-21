@@ -1,23 +1,33 @@
 # LUCI Implementation
-LUCI implements the WDI for USB via the LuciLink Hub and for BLE via the Setup Tool. Devices plugged into the LuciLink USB hub on LUCI will control your wheelchair per the WDI spec, with the additional custom mappings and limitations described on this page. 
+LUCI implements the WDI for USB via the LuciLink Hub and for BLE (Bluetooth Low Energy) via pairing in the Setup Tool. Devices plugged into the LuciLink USB hub or paired with LUCI over BLE will control your wheelchair per the WDI spec, with the additional custom mappings and limitations described on this page.
 
-**Last upated for pre-release LuciCore 3.1.1**
+LUCI partially implements [Wheelchair HID](../wheelchair/wheelchair-hid.md). LUCI's reserved Wheelchair HID vendor-specific bits are documented in the [LUCI vendor extensions](../wheelchair/vendors/luci.md).
+
+**Last updated for LuciCore 4.0.0**
 
 ## General Notes
 * LUCI collision avoidance and drop-off protection is active when the chair is controlled via the WDI.
 * LUCI plays a sound when a device becomes the active controller and a different sound when the device is deactivated for clarity.
 * Unplugging/disconnecting any active device deactivates the device and returns control to the wheelchair electronics.
+* The attendant joystick takes priority over any WDI device. If the chair is in profile 8 for the attendant joystick, WDI devices will not be allowed to drive the wheelchair. Actions that do not require active control are still allowed.
 
 ## Custom Button Mappings
 
 | Action | Keyboard | Gamepad |
 |-----|---|---|
 | Override | caps lock | BTN_EAST |
+| REACT toggle* | 'r' | BTN_NORTH |
 | Reset changes | Home | None |
 | Power/Sleep toggle | None (Escape temporarily mapped to emergency stop until power controls implemented) | None |
 
+*REACT feature is toggled only if previously enabled through the setup tool. REACT will always start active on each chair reboot. A sound plays indicating whether REACT is currently on or off when toggled.
+
 ## BLE
 Instructions for pairing/connecting devices to LUCI can be found in the User Guide.
+
+* Paired devices are kept across LuciCore software updates and do not need to be re-paired.
+* If a device removes ("forgets") its bond with LUCI, it can pair again directly. LUCI accepts the new pairing from a known device and replaces the old bond; the device does not need to be removed in the Setup Tool first.
+* Devices connected over BLE have the same mappings and features as USB devices, including the Override button.
 
 For devices to know they are connecting to LUCI, they can look for the following information in the advertisement:
 * `luci` in the name
