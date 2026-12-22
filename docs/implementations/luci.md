@@ -1,7 +1,7 @@
 # LUCI Implementation
-LUCI implements the WDI for USB via the LuciLink Hub and for BLE (Bluetooth Low Energy) via pairing in the Setup Tool. Devices plugged into the LuciLink USB hub or paired with LUCI over BLE will control your wheelchair per the WDI spec, with the additional custom mappings and limitations described on this page.
+LUCI implements the WDI for USB via the LuciLink Hub and for Bluetooth via pairing in the Setup Tool. Devices plugged into the LuciLink USB hub or paired with LUCI over Bluetooth will control your wheelchair per the WDI spec, with the additional custom mappings and limitations described on this page.
 
-LUCI partially implements [Wheelchair HID](../wheelchair/wheelchair-hid.md). LUCI's reserved Wheelchair HID vendor-specific bits are documented in the [LUCI vendor extensions](../wheelchair/vendors/luci.md).
+LUCI partially implements [Wheelchair HID](../wheelchair/wheelchair-hid.md), over USB only. LUCI's reserved Wheelchair HID vendor-specific bits are documented in the [LUCI vendor extensions](../wheelchair/vendors/luci.md).
 
 **Last updated for LuciCore 4.0.0**
 
@@ -22,14 +22,16 @@ LUCI partially implements [Wheelchair HID](../wheelchair/wheelchair-hid.md). LUC
 
 *REACT feature is toggled only if previously enabled through the setup tool. REACT will always start active on each chair reboot. A sound plays indicating whether REACT is currently on or off when toggled.
 
-## BLE
+## Bluetooth
 Instructions for pairing/connecting devices to LUCI can be found in the User Guide.
+
+* LUCI accepts standard HID devices over both Bluetooth Classic and Bluetooth Low Energy (BLE).
 
 * Paired devices are kept across LuciCore software updates and do not need to be re-paired.
 * If a device removes ("forgets") its bond with LUCI, it can pair again directly. LUCI accepts the new pairing from a known device and replaces the old bond; the device does not need to be removed in the Setup Tool first.
-* Devices connected over BLE have the same mappings and features as USB devices, including the Override button.
+* Devices connected over Bluetooth have the same mappings and features as USB devices, including the Override button.
 
-For devices to know they are connecting to LUCI, they can look for the following information in the advertisement:
+For BLE devices to know they are connecting to LUCI, they can look for the following information in LUCI's advertisement and BLE services:
 * `luci` in the name
 * In the standard Device Info service, the "Manufacturer Name String" characteristic is "LUCI Mobility, Inc."
 * Has a service with UUID "a8736e1c-f48e-4c4d-b6f2-3dadef41dd47"
