@@ -1,8 +1,8 @@
 # Wheelchair HID
 
 ## Version
-- Version 3.2
-- May 20, 2026
+- Version 3.4
+- December 22, 2026
 
 ## Description
 - The Wheelchair HID is intended for bidirectional communication between a Wheelchair host Wheelchair Digital Interface (WDI) implementation and a Bluetooth LE or USB connected App or Device.
@@ -16,16 +16,16 @@
 - A mandatory Keepalive report shall be sent from an App or Device to the Wheelchair host WDI implementation. Apps and Devices must begin sending Keepalive reports after a stable connection is established. The App or Device shall send a Keepalive report every ~233ms. Sending a control report or request feedback report resets the keepalive timer. If a control report or request feedback report has been sent since the last keepalive timer reset, no keepalive report is required until 233ms after the most recent sent report (keepalive, control, or request feedback). Control reports and request feedback reports are not constrained by the 233ms keepalive interval. Control reports may be sent at any rate, subject to release report timing requirements (see Sending Release Reports). Request feedback reports have their own recommended interval (see Request Feedback Timing). This allows the App or Device to avoid transmit congestion by not sending unnecessary keepalive reports when control or request feedback reports are already being sent.
 - The Wheelchair host WDI implementation shall handle the Keepalive reports. 
 - The Wheelchair host WDI implementation shall check that a keepalive report, control report, or request feedback report is received at least every 257ms.
-- The Wheelchair host WDI implementation shall send a Keepalive Response report to the App or Device upon receiving a Keepalive report. The Keepalive Response report contains a cryptographically unique host UUID (16 bytes). The first two bytes of the host UUID encode a 16-bit manufacturer ID identifying the wheelchair manufacturer (see Appendix F). The App or Device shall use the Keepalive Response report to identify the Wheelchair host WDI implementation, and may extract the manufacturer ID from the host UUID to identify the manufacturer.
+- The Wheelchair host WDI implementation shall send a Keepalive Response report to the App or Device upon receiving a Keepalive report. The Keepalive Response report contains a unique host UUID (16 bytes). The first two bytes of the host UUID encode a 16-bit manufacturer ID identifying the wheelchair manufacturer (see Appendix F). The App or Device shall use the Keepalive Response report to identify the Wheelchair host WDI implementation, and may extract the manufacturer ID from the host UUID to identify the manufacturer.
 - For Bluetooth LE connections, in the case of the first time an app or device is connected to a Wheelchair host WDI implementation, after receiving the first Keepalive Response report the app or device shall save the host ID for subsequent connection checks.
 - For subsequent Bluetooth LE connections, after receiving the first Keepalive Response report the app or device shall compare the received host ID against the saved host ID. If the host IDs match proceed as normal. If the host IDs do not match then the app or device shall stop sending all reports (keepalive, control, and request feedback) in order to trigger a Wheelchair host WDI implementation disconnect. After this particular disconnect the app or device shall delay advertising for 15 seconds.
 - The app or device shall provide a mechanism to clear a saved host ID.
-- The app or device should provide a way for a user to see the host ID. The full 16-byte host UUID shall be displayed (e.g., in standard string form); displaying only a partial form (such as a truncated UUID, hash, or the manufacturer name alone) is not sufficient.
+- The app or device should provide a way for a user to see the host ID. The full 16-byte host UUID should be displayed (e.g., in standard string form); displaying only a partial form (such as a truncated UUID, hash, or the manufacturer name alone) is not sufficient.
 - For Bluetooth LE connections, the Wheelchair host WDI implementation shall disconnect the Bluetooth LE connection if three consecutive report timeouts occur (no keepalive, control, or request feedback report received within three consecutive 257ms windows). The Wheelchair host WDI implementation shall treat this as a Release Report and Disable Drive.
 - For USB connections, if three consecutive report timeouts occur (no keepalive, control, or request feedback report received within three consecutive 257ms windows), the Wheelchair host WDI implementation shall treat this as a Release Report and Disable Drive.
 
 ## Disconnects
-- The Wheelchair host WDI implementation shall handle every disconnect from Wheelchair HID or any other HID.
+- The Wheelchair host WDI implementation shall handle every disconnect from Wheelchair HID.
 - For both Bluetooth LE and USB connections, the Wheelchair host WDI implementation shall treat HID disconnects as a Release Report and Disable Drive.
 
 ---
@@ -39,8 +39,9 @@
 - WDI Standard2 UInt32  Bit flags
 - WDI Vendor Specific1 UInt32  Bit flags
 - WDI Vendor Specific2 UInt32  Bit flags
+- Bit 31 of each UInt32 field is not usable and shall be 0 (see Appendix A).
 
-## Wheelchair Control HID Release Report
+### Wheelchair Control HID Release Report
 - x = 0
 - y = 0
 - Standard1 = 0
@@ -90,8 +91,7 @@
 | 0+29 | Stand Down |
 | 30 | Seat Reserved for future use1 Up |
 | 0+30 | Seat Reserved for future use1 Down |
-| 31 | Seat Reserved for future use2 Up |
-| 0+31 | Seat Reserved for future use2 Down |
+| 31 | Not usable. Shall be 0. |
 
 
 ### WDI Standard2 Bits
@@ -99,7 +99,8 @@
 | Bit | Function Name |
 |-----|---------------|
 | 0 | Modifier |
-| 1 | Reserved for future use |
+| 1 | Seat Reserved for future use2 Up |
+| 0+1 | Seat Reserved for future use2 Down |
 | 2 | Reserved for future use |
 | 3 | Reserved for future use |
 | 4 | Reserved for future use |
@@ -129,11 +130,11 @@
 | 28 | Reserved for future use |
 | 29 | Reserved for future use |
 | 30 | Reserved for future use |
-| 31 | Reserved for future use |
+| 31 | Not usable. Shall be 0. |
 
 
 ### WDI Vendor Specific Bit Interpretation
-The `WDI Vendor Specific1` and `WDI Vendor Specific2` fields form a per-manufacturer namespace. Bit 0 is the Modifier bit; the Modifier convention itself ("modifier active") is shared at the spec level, but each manufacturer may pair the Modifier with its own bit assignments to define alternate functions, following the `0+X` notation used in Standard1. Each manufacturer defines bits 1–31 of these fields, and any Modifier-paired interpretations of them, independently — the same bit number, and the same Modifier-paired combination, may carry entirely different meanings for different manufacturers. This specification lists bits 1–31 as "Reserved for future use" because the main spec is manufacturer-agnostic; the actual definitions live in each manufacturer's own vendor document.
+The `WDI Vendor Specific1` and `WDI Vendor Specific2` fields form a per-manufacturer namespace. Bit 0 is the Modifier bit; the Modifier convention itself ("modifier active") is shared at the spec level, but each manufacturer may pair the Modifier with its own bit assignments to define alternate functions, following the `0+X` notation used in Standard1. Each manufacturer defines bits 1–30 of these fields, and any Modifier-paired interpretations of them, independently — the same bit number, and the same Modifier-paired combination, may carry entirely different meanings for different manufacturers. This specification lists bits 1–30 as "Reserved for future use" because the main spec is manufacturer-agnostic; the actual definitions live in each manufacturer's own vendor document. Bit 31 is not usable and shall be 0 (see Appendix A).
 
 The 16-bit manufacturer ID at bytes 0–1 of the Host UUID in the Keepalive Response report (see Appendix F: Manufacturer IDs) identifies which manufacturer's vendor document applies for a given host. Vendor documents are maintained separately (see [Vendors](vendors/vendors.md)). An App or Device shall extract the manufacturer ID and apply that manufacturer's vendor document when interpreting (or generating) `WDI Vendor Specific1` and `WDI Vendor Specific2` for that host.
 
@@ -172,7 +173,7 @@ The 16-bit manufacturer ID at bytes 0–1 of the Host UUID in the Keepalive Resp
 | 28 | Reserved for future use |
 | 29 | Reserved for future use |
 | 30 | Reserved for future use |
-| 31 | Reserved for future use |
+| 31 | Not usable. Shall be 0. |
 
 
 ### WDI Vendor Specific2 Bits
@@ -210,7 +211,7 @@ The 16-bit manufacturer ID at bytes 0–1 of the Host UUID in the Keepalive Resp
 | 28 | Reserved for future use |
 | 29 | Reserved for future use |
 | 30 | Reserved for future use |
-| 31 | Reserved for future use |
+| 31 | Not usable. Shall be 0. |
 
 ---
 
@@ -251,7 +252,7 @@ The 16-bit manufacturer ID at bytes 0–1 of the Host UUID in the Keepalive Resp
 ### Description
 - The Wheelchair Keepalive Response HID report is sent from the Wheelchair host WDI implementation to the App or Device in response to receiving a Keepalive report.
 - Sending this report is mandatory upon receiving a Keepalive report.
-- The report contains a cryptographically unique host UUID that identifies the Wheelchair host.
+- The report contains a unique host UUID that identifies the Wheelchair host.
 - The first two bytes of the host UUID encode a 16-bit manufacturer ID that identifies the wheelchair manufacturer (see Appendix F).
 - The App or Device shall use the Keepalive Response report to identify the Wheelchair host WDI implementation.
 - The App or Device may extract the manufacturer ID from the first two bytes of the host UUID to identify the wheelchair manufacturer.
@@ -260,17 +261,17 @@ The 16-bit manufacturer ID at bytes 0–1 of the Host UUID in the Keepalive Resp
 - Host UUID UInt8[16]  (128-bit UUID, 16 bytes, transmitted in big-endian / network byte order)
 
 ### Wheelchair Keepalive Response HID Report
-- Host UUID = 16-byte cryptographically unique identifier
+- Host UUID = 16-byte unique identifier
   - Bytes 0–1: 16-bit manufacturer ID, big-endian (see Appendix F)
-  - Bytes 2–15: cryptographically random, with RFC 4122 version 4 and variant markers preserved (see Host UUID Requirements)
+  - Bytes 2–15: cryptographically random or derived from a unique hardware identifier of the host, with RFC 4122 version 4 and variant markers preserved (see Host UUID Requirements)
 
 ### Host UUID Requirements
-- The Host UUID shall be a valid RFC 4122 version 4 (random) UUID.
-- The Host UUID shall be cryptographically unique to the Wheelchair host WDI implementation.
+- The Host UUID shall have the form of an RFC 4122 version 4 UUID (see the two markers below).
+- The Host UUID shall be unique to the Wheelchair host WDI implementation.
 - The Host UUID shall remain constant for the lifetime of the Wheelchair host WDI implementation.
 - The 16 bytes shall be transmitted in big-endian / network byte order. Byte 0 of the report corresponds to the leftmost hex pair of the UUID in standard string form (`xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`).
 - Bytes 0–1 shall contain the 16-bit manufacturer ID in big-endian order (see Appendix F for assigned values).
-- Bytes 2–15 shall be generated to ensure cryptographic uniqueness across hosts from the same manufacturer.
+- Bytes 2–15 shall be cryptographically random or derived from a unique hardware identifier of the host, so that they are unique across hosts from the same manufacturer.
 - The high nibble of byte 6 shall be `0x4` (UUID version 4 marker).
 - The top two bits of byte 8 shall be `0b10` (RFC 4122 variant marker).
 - A manufacturer that has not been assigned an ID shall use `0x0000` (unknown / unassigned, see Appendix F).
@@ -278,7 +279,7 @@ The 16-bit manufacturer ID at bytes 0–1 of the Host UUID in the Keepalive Resp
 ### Manufacturer ID Extraction
 - Apps and Devices may parse bytes 0–1 of the host UUID as a big-endian 16-bit unsigned integer to obtain the manufacturer ID.
 - Apps and Devices may use the manufacturer ID to display the manufacturer name, filter or categorize known hosts, or apply manufacturer-specific behavior.
-- The full 16-byte host UUID, not the manufacturer ID alone, shall continue to be used for host identity (save / compare / display) per the Keepalive section.
+- The full 16-byte host UUID, not the manufacturer ID alone, shall continue to be used for host identity (save / compare) per the Keepalive section.
 
 ---
 
@@ -294,12 +295,10 @@ The 16-bit manufacturer ID at bytes 0–1 of the Host UUID in the Keepalive Resp
 - WDI Standard UInt32  Bit flags
 - WDI Vendor Specific1 UInt32  Bit flags
 - WDI Vendor Specific2 UInt32  Bit flags
+- Bit 31 of each UInt32 field is not usable and shall be 0 (see Appendix A).
 - Speed/Profile UInt8  Packed nibbles
 - Velocity UInt8  Packed nibbles
-- Odometer UInt8
-- Reserved for future use UInt8
-- Reserved for future use UInt8
-- Reserved for future use UInt8
+- Odometer UInt32  Lifetime distance in meters
 - Reserved for future use UInt8
 
 ### Speed/Profile Byte
@@ -313,14 +312,31 @@ The 16-bit manufacturer ID at bytes 0–1 of the Host UUID in the Keepalive Resp
 
 | Bits | Field | Description |
 |------|-------|-------------|
-| 7:4 | Whole | Whole mph (0–15) |
-| 3:0 | Fraction | Tenths of mph (0–9 valid) |
+| 7:4 | Whole | Whole m/s (0–15) |
+| 3:0 | Fraction | Tenths of m/s (0–9 valid) |
 
-Velocity in mph = Whole + (Fraction ÷ 10)
+Velocity in m/s = Whole + (Fraction ÷ 10)
 
-Range: 0.0 to 15.9 mph
+Range: 0.0 to 15.9 m/s
 
 Note: Fraction values 10–15 (0xA–0xF) are reserved.
+
+### Odometer
+
+The Odometer is a UInt32 holding the lifetime distance traveled by the wheelchair, in meters. It occupies bytes 14–17 of the Feedback report payload (counting from 0) and is transmitted in little-endian byte order.
+
+| Value | Meaning |
+|-------|---------|
+| 0 | Unknown or unavailable |
+| 1–2,147,483,647 | Lifetime distance in meters |
+
+Range: 1 to 2,147,483,647 meters (about 2.147 million km, or about 1.334 million miles)
+
+- The Odometer is a lifetime distance, not a trip distance.
+- Forward and reverse travel shall both add to the Odometer.
+- The Odometer counts whole meters. A fraction of a meter shall be rounded down, so a lifetime distance of less than 1 meter is sent as 0.
+- If the lifetime distance is greater than 2,147,483,647 meters, the Odometer shall stay at 2,147,483,647 (`0x7FFFFFFF`). It shall not wrap to a lower value.
+- Bit 31 of the Odometer is not usable and shall be 0 (see Appendix A), which is why `0x7FFFFFFF` is the largest value.
 
 ### WDI Standard Bits
 
@@ -334,8 +350,8 @@ Note: Fraction values 10–15 (0xA–0xF) are reserved.
 | 5 | Left Blinker is on |
 | 6 | Right Blinker is off |
 | 7 | Right Blinker is on |
-| 8 | Headlights are off|
-| 9 | Headlights are on|
+| 8 | Headlights are off |
+| 9 | Headlights are on |
 | 10 | Hazards are off |
 | 11 | Hazards are on |
 | 12 | No Movement Restriction |
@@ -357,12 +373,12 @@ Note: Fraction values 10–15 (0xA–0xF) are reserved.
 | 28 | Reserved for future use |
 | 29 | Reserved for future use |
 | 30 | Reserved for future use |
-| 31 | Reserved for future use |
+| 31 | Not usable. Shall be 0. |
 
 
 ### WDI Vendor Specific Bit Interpretation
 
-The `WDI Vendor Specific1` and `WDI Vendor Specific2` fields of the Feedback report form a per-manufacturer namespace. All 32 bits of each field are fully available to every manufacturer independently — the same bit number may carry entirely different meanings for different manufacturers. This specification lists all bits as "Reserved for future use" because the main spec is manufacturer-agnostic; the actual definitions live in each manufacturer's own vendor document.
+The `WDI Vendor Specific1` and `WDI Vendor Specific2` fields of the Feedback report form a per-manufacturer namespace. Bits 0–30 of each field are fully available to every manufacturer independently — the same bit number may carry entirely different meanings for different manufacturers. This specification lists bits 0–30 as "Reserved for future use" because the main spec is manufacturer-agnostic; the actual definitions live in each manufacturer's own vendor document. Bit 31 is not usable and shall be 0 (see Appendix A).
 
 The 16-bit manufacturer ID at bytes 0–1 of the Host UUID in the Keepalive Response report (see Appendix F: Manufacturer IDs) identifies which manufacturer's vendor document applies for a given host. Vendor documents are maintained separately (see [Vendors](vendors/vendors.md)). An App or Device shall extract the manufacturer ID and apply that manufacturer's vendor document when interpreting `WDI Vendor Specific1` and `WDI Vendor Specific2` from that host's Feedback reports.
 
@@ -401,7 +417,7 @@ The 16-bit manufacturer ID at bytes 0–1 of the Host UUID in the Keepalive Resp
 | 28 | Reserved for future use |
 | 29 | Reserved for future use |
 | 30 | Reserved for future use |
-| 31 | Reserved for future use |
+| 31 | Not usable. Shall be 0. |
 
 
 ### WDI Vendor Specific2 Bits
@@ -439,11 +455,14 @@ The 16-bit manufacturer ID at bytes 0–1 of the Host UUID in the Keepalive Resp
 | 28 | Reserved for future use |
 | 29 | Reserved for future use |
 | 30 | Reserved for future use |
-| 31 | Reserved for future use |
+| 31 | Not usable. Shall be 0. |
 
 ---
 
 ## Appendix A: Wheelchair HID Descriptor
+
+Logical Minimum and Logical Maximum are signed values in this HID descriptor, so `0x7FFFFFFF` is the largest maximum that a 32-bit field can declare. A value with bit 31 set lies outside the declared range, and a HID receiver may ignore or alter an out-of-range value. Bit 31 of every 32-bit field in the Control and Feedback reports is therefore not usable and shall be 0.
+
 ```
 0x06, 0x00, 0xFF,        // Usage Page (Vendor Defined 0xFF00)
 0x09, 0x01,              // Usage (Vendor Usage 0x01 - Wheelchair Control Device)
@@ -482,15 +501,24 @@ The 16-bit manufacturer ID at bytes 0–1 of the Host UUID in the Keepalive Resp
 
 0x09, 0x33,              //   Usage (Speed/Profile)
 0x09, 0x34,              //   Usage (Velocity)
-0x09, 0x35,              //   Usage (Odometer)
-0x09, 0x36,              //   Usage (Reserved1)
-0x09, 0x37,              //   Usage (Reserved2)
-0x09, 0x38,              //   Usage (Reserved3)
-0x09, 0x39,              //   Usage (Reserved4)
 0x15, 0x00,              //   Logical Minimum (0)
 0x26, 0xFF, 0x00,        //   Logical Maximum (255)
 0x75, 0x08,              //   Report Size (8 bits)
-0x95, 0x07,              //   Report Count (7)
+0x95, 0x02,              //   Report Count (2)
+0x91, 0x02,              //   Output (Data, Variable, Absolute)
+
+0x09, 0x35,              //   Usage (Odometer)
+0x15, 0x00,              //   Logical Minimum (0)
+0x27, 0xFF, 0xFF, 0xFF, 0x7F,  //   Logical Maximum (0x7FFFFFFF)
+0x75, 0x20,              //   Report Size (32 bits)
+0x95, 0x01,              //   Report Count (1)
+0x91, 0x02,              //   Output (Data, Variable, Absolute)
+
+0x09, 0x36,              //   Usage (Reserved1)
+0x15, 0x00,              //   Logical Minimum (0)
+0x26, 0xFF, 0x00,        //   Logical Maximum (255)
+0x75, 0x08,              //   Report Size (8 bits)
+0x95, 0x01,              //   Report Count (1)
 0x91, 0x02,              //   Output (Data, Variable, Absolute)
 
 // ========== Report ID 0x03: Request Feedback (Input from App/Device) ==========
@@ -578,7 +606,7 @@ Custom UUIDs ensure complete isolation from standard HID handling. Standard BLE 
 |-------------|-------|-------------|
 | Enable/Disable Option | **RECOMMENDED** | Wheelchair HID WDI implementations SHOULD provide a configuration option in their system settings to enable and disable BLE Wheelchair HID. |
 | Default State | **RECOMMENDED** | If an enable/disable option is provided, BLE Wheelchair HID SHOULD be disabled by default. |
-| Automatic Operation | **MANDATORY** | When BLE Wheelchair HID is enabled (or if no enable/disable option exists), the implementation SHALL automatically scan for and connect to apps and devices advertising the Wheelchair HID Service UUID. No additional user action should be required. |
+| Automatic Operation | **MANDATORY** | When BLE Wheelchair HID is enabled (or if no enable/disable option exists), the implementation SHALL automatically scan for and connect to apps and devices advertising the Wheelchair HID Service UUID. No additional user action should be required, except where the implementation's security policy calls for it (see C.4). Where that policy calls for it, the implementation MAY decline to connect to an app or device, or MAY disconnect from it. |
 
 **Rationale:** Providing an enable/disable option with a disabled default ensures users consciously choose to allow BLE control of their wheelchair, preventing unintended connections. The automatic scan-and-connect behavior when enabled provides a seamless user experience.
 
@@ -602,17 +630,21 @@ Custom UUIDs ensure complete isolation from standard HID handling. Standard BLE 
 
 | Requirement | Level | Description |
 |-------------|-------|-------------|
-| Auto-Restart on Disconnect | **RECOMMENDED** | Resume scanning immediately after an unexpected disconnect for quick reconnection. |
+| Auto-Restart on Disconnect | **RECOMMENDED** | Resuming the scan after a disconnect is mandatory (see D.7). Resume it immediately after an unexpected disconnect, for quick reconnection. |
 | Resume Scanning on Discovery Failure | **MANDATORY** | If service or characteristic discovery fails after connecting, disconnect and resume scanning to find a valid peripheral. |
 
-### C.4 Pairing and Bonding
+### C.4 Pairing, Bonding and Encryption
+
+Pairing, bonding and encryption are each manufacturer's choice. This specification neither requires nor forbids them, and a Central that uses none of them is compliant. A Central and a Peripheral whose requirements do not match may be unable to work together, even though each complies with this specification.
 
 | Requirement | Level | Description |
 |-------------|-------|-------------|
-| No Bonding Required | **MANDATORY** | The Central SHALL NOT require bonding. Many peripherals (especially mobile apps) do not support or want bonding for this use case. |
-| Accept Unencrypted Connections | **MANDATORY** | The Central SHALL accept unencrypted connections. |
-| Just Works Pairing | **MANDATORY** | The Central SHALL support and initiate Just Works BLE pairing. |
-| Other Pairing Methods | **MANDATORY** | The Central SHALL NOT require other forms of pairing. The Central MAY respond to peripheral-initiated pairing. |
+| Manufacturer's Choice | OPTIONAL | The Central MAY require pairing by any method, bonding, an encrypted link, or any combination of these, before it connects to a Peripheral, stays connected to it, or acts on its Control reports. The Central MAY also require none of them. |
+| Initiating and Responding | OPTIONAL | The Central MAY initiate pairing and MAY respond to pairing initiated by the Peripheral. |
+| Just Works Pairing | **RECOMMENDED** | The Central SHOULD support Just Works BLE pairing, so that Centrals and Peripherals from different manufacturers share one method that needs no display or keypad. A Central whose security policy calls for a stronger method is not required to accept Just Works. |
+| Unmet Requirements | OPTIONAL | If a Peripheral does not meet the Central's security requirements, the Central MAY decline to connect to it, MAY decline to act on its Control reports, or MAY disconnect. Such a disconnect is handled like any other disconnect (see D.7). |
+| Document Requirements | **MANDATORY** | A manufacturer whose Central requires pairing, bonding or encryption SHALL state those requirements in its vendor document (see WDI Vendor Specific Bit Interpretation), so that makers of Apps and Devices know what the Central expects. |
+| Pairing and Keepalive Timing | **INFORMATIONAL** | The keepalive timeout (see D.6) keeps running during pairing. Pairing that completes before the first Keepalive report falls within the grace period. If pairing takes place after the first Keepalive report, the Peripheral has to keep sending reports while pairing completes, or the Central will disconnect after 3 consecutive report timeouts. |
 
 ---
 
@@ -628,19 +660,20 @@ Custom UUIDs ensure complete isolation from standard HID handling. Standard BLE 
 | Discover Request Feedback Characteristic | **RECOMMENDED** | Discover characteristic UUID `10A50008-C4EA-4B47-AE30-A7D9577FC3F9`. This is optional; some simple peripherals may not implement request feedback. If not found, continue without request feedback capability. |
 | Discover Keepalive Characteristic | **MANDATORY** | Discover characteristic UUID `10A50009-C4EA-4B47-AE30-A7D9577FC3F9`. This is required for receiving Keepalive reports. If not found, disconnect and resume scanning. |
 | Discover Keepalive Response Characteristic | **MANDATORY** | Discover characteristic UUID `10A5000A-C4EA-4B47-AE30-A7D9577FC3F9`. This is required for sending Keepalive Response reports. If not found, disconnect and resume scanning. |
-| Enable Notifications on Input Report | **MANDATORY** | If this fails, disconnect and resume scanning. |
+| Enable Notifications on Input Report | **MANDATORY** | If this fails, disconnect and resume scanning, except as Security Before Notifications below allows. |
 | Enable Notifications on Request Feedback | **RECOMMENDED** | If the Request Feedback characteristic is discovered, enable notifications to receive feedback requests. If this fails, continue without request feedback capability. |
-| Enable Notifications on Keepalive | **MANDATORY** | Enable notifications on the Keepalive characteristic to receive keepalive reports. If this fails, disconnect and resume scanning. |
+| Enable Notifications on Keepalive | **MANDATORY** | Enable notifications on the Keepalive characteristic to receive keepalive reports. If this fails, disconnect and resume scanning, except as Security Before Notifications below allows. |
+| Security Before Notifications | OPTIONAL | A Peripheral MAY require pairing, bonding or encryption before it accepts a notification enable (see E.6). When enabling notifications fails for that reason, the Central MAY establish the required security and enable notifications again, in place of disconnecting. The Central MAY also wait to enable notifications on a characteristic until its own security requirements are met (see C.4), and MAY enable notifications in any order. |
 
 ### D.2 Characteristic Properties
 
 | Characteristic | UUID | Required Properties |
 |----------------|------|---------------------|
 | Input Report (Control) | `10A50006-...` | Read, Notify |
-| Output Report (Feedback) | `10A50007-...` | Read, Write Without Response |
+| Output Report (Feedback) | `10A50007-...` | Write Without Response; Read optional |
 | Input Report (Request Feedback) | `10A50008-...` | Read, Notify |
 | Input Report (Keepalive) | `10A50009-...` | Read, Notify |
-| Output Report (Keepalive Response) | `10A5000A-...` | Read, Write Without Response |
+| Output Report (Keepalive Response) | `10A5000A-...` | Write Without Response; Read optional |
 
 ### D.3 Data Transfer
 
@@ -697,7 +730,10 @@ Per the main specification (Section: Disconnects):
 |----------|-----------------|
 | Service not found after connect | Disconnect, resume scanning |
 | Input Report characteristic not found | Disconnect, resume scanning |
-| Notification enable fails | Disconnect, resume scanning |
+| Notification enable fails on Input Report (Control) or Keepalive | Disconnect, resume scanning, except as the row for required security below allows |
+| Notification enable fails on Request Feedback | Continue without request feedback (log warning) |
+| Notification enable fails because the Peripheral requires security that is not yet in place | Establish the required security and enable notifications again, or disconnect and resume scanning (see D.1) |
+| Peripheral does not meet the Central's security requirements | Decline to connect, decline to act on its Control reports, or disconnect (see C.4) |
 | Output Report characteristic not found | Continue without feedback (log warning) |
 | Request Feedback characteristic not found | Continue without request feedback (log warning) |
 | Keepalive characteristic not found | Disconnect, resume scanning |
@@ -714,7 +750,7 @@ This section addresses two distinct UUID byte-order conventions in the spec. The
 
 **1. BLE service and characteristic UUIDs (framing layer):** little-endian on the wire.
 
-**2. Application-payload UUIDs (e.g., the Host UUID in the Keepalive Response report):** canonical RFC 4122 byte order (big-endian / network order). Byte 0 of the payload corresponds to the leftmost hex pair of the UUID string form, matching the in-memory representation expected by standard UUID libraries (`CBUUID`, `java.util.UUID`, `uuid.UUID(bytes=...)`, `System.Guid`, etc.). See the Wheelchair Keepalive Response HID section for the Host UUID definition, including the 16-bit manufacturer ID at bytes 0–1 (see Appendix F).
+**2. Application-payload UUIDs (e.g., the Host UUID in the Keepalive Response report):** canonical RFC 4122 byte order (big-endian / network order). Byte 0 of the payload corresponds to the leftmost hex pair of the UUID string form, matching the in-memory representation expected by standard UUID libraries (`CBUUID`, `java.util.UUID`, `uuid.UUID(bytes=...)`, etc.). See the Wheelchair Keepalive Response HID section for the Host UUID definition, including the 16-bit manufacturer ID at bytes 0–1 (see Appendix F).
 
 The remainder of this section describes convention (1) — BLE framing UUIDs.
 
@@ -744,28 +780,38 @@ To derive other UUIDs, replace bytes 12-13 (positions counting from 0) with the 
 
 A compliant Wheelchair HID BLE Central implementation MUST:
 
-1. When BLE Wheelchair HID is active, automatically scan for and connect to peripherals advertising the service UUID
+1. When BLE Wheelchair HID is active, automatically scan for and connect to peripherals advertising the service UUID, subject to its security policy (see C.0 and C.4)
 2. Use active scanning with service UUID filtering
-3. Not require bonding or pairing other than Just Works BLE pairing
-4. Accept unencrypted connections
-5. Discover the Wheelchair HID Service
-6. Discover and enable notifications on the Input Report characteristic
-7. Accept connection parameter updates from the peripheral
-8. Monitor keepalive timing only after first Keepalive report is received
-9. Disconnect after 3 consecutive report timeouts (257ms windows with no keepalive, control, or request feedback report)
-10. Process a Release Report (all zeros) internally on any BLE disconnect
-11. Disable Drive internally after the Release Report on disconnect
-12. Resume scanning after disconnect or discovery failure
-13. Discover and enable notifications on the Keepalive characteristic
-14. Discover the Keepalive Response characteristic
-15. Send a Keepalive Response report (16-byte host UUID, with the 16-bit manufacturer ID in bytes 0–1 per Appendix F) upon receiving each Keepalive report
-16. Reset the keepalive timeout timer upon receiving a control report or request feedback report, in addition to keepalive reports
+3. State any pairing, bonding or encryption requirements in the manufacturer's vendor document (see C.4)
+4. Discover the Wheelchair HID Service
+5. Discover and enable notifications on the Input Report characteristic
+6. Accept connection parameter updates from the peripheral
+7. Monitor keepalive timing only after first Keepalive report is received
+8. Disconnect after 3 consecutive report timeouts (257ms windows with no keepalive, control, or request feedback report)
+9. Process a Release Report (all zeros) internally on any BLE disconnect
+10. Disable Drive internally after the Release Report on disconnect
+11. Resume scanning after disconnect or discovery failure
+12. Discover and enable notifications on the Keepalive characteristic
+13. Discover the Keepalive Response characteristic
+14. Send a Keepalive Response report (16-byte host UUID, with the 16-bit manufacturer ID in bytes 0–1 per Appendix F) upon receiving each Keepalive report
+15. Reset the keepalive timeout timer upon receiving a control report or request feedback report, in addition to keepalive reports
+16. Use Write Without Response to send Keepalive Response reports and, if feedback is implemented, Feedback reports (see D.3)
+17. Reset keepalive monitoring state and any cached report data on disconnect (see D.7)
 
 A compliant implementation SHOULD:
 
-17. Provide a system configuration option to enable/disable BLE Wheelchair HID
-18. Default to BLE Wheelchair HID disabled if such an option is provided
-19. Implement Request Feedback characteristic to receive feedback requests and respond with a full Wheelchair Feedback HID report
+18. Provide a system configuration option to enable/disable BLE Wheelchair HID
+19. Default to BLE Wheelchair HID disabled if such an option is provided
+20. Implement Request Feedback characteristic to receive feedback requests and respond with a full Wheelchair Feedback HID report
+21. Support Just Works BLE pairing (see C.4)
+22. Resume scanning immediately after an unexpected disconnect, for quick reconnection (see C.3)
+23. Discover the Output Report characteristic and, if it is not found, continue without feedback (see D.1)
+24. Discard Control reports that are not exactly 18 bytes, and Request Feedback and Keepalive reports that are not exactly 1 byte (see D.3)
+25. Avoid requesting specific connection parameters; the peripheral requests its preferred values (see D.4)
+26. Accept supervision timeouts of 2-6 seconds (see D.4)
+27. Accept an MTU exchange that the peripheral initiates (see D.5)
+
+This summary covers Appendices C and D. The tables in those appendices are authoritative: a requirement marked MANDATORY there applies whether or not it is listed here. The requirements in the main sections and in Appendix F apply as well.
 
 ---
 
@@ -826,8 +872,8 @@ The 31-byte advertising packet limit typically requires splitting data:
 | Input Report (Control) | `10A50006-...` | Read, Notify | **MANDATORY** |
 | Input Report (Request Feedback) | `10A50008-...` | Read, Notify | **RECOMMENDED** |
 | Input Report (Keepalive) | `10A50009-...` | Read, Notify | **MANDATORY** |
-| Output Report (Feedback) | `10A50007-...` | Read, Write Without Response | **RECOMMENDED** |
-| Output Report (Keepalive Response) | `10A5000A-...` | Read, Write Without Response | **MANDATORY** |
+| Output Report (Feedback) | `10A50007-...` | Write Without Response; Read optional | **RECOMMENDED** |
+| Output Report (Keepalive Response) | `10A5000A-...` | Write Without Response; Read optional | **MANDATORY** |
 | Report Map | `10A50002-...` | Read | OPTIONAL |
 | HID Information | `10A50003-...` | Read | OPTIONAL |
 | HID Control Point | `10A50004-...` | Write Without Response | OPTIONAL |
@@ -870,7 +916,7 @@ If the Output Report characteristic is implemented (recommended), it MUST meet t
 
 | Requirement | Level | Description |
 |-------------|-------|-------------|
-| Read Property | **MANDATORY** | Support reads so the Central can poll the last feedback value. |
+| Read Property | OPTIONAL | The Peripheral may support reads of the last feedback value. A Peripheral that does not keep the last value may answer a read with no value, or may leave out the Read property. |
 | Write Without Response | **MANDATORY** | Accept writes without response for lowest latency. |
 | Report Size | **RECOMMENDED** | Validate incoming writes are exactly 19 bytes. |
 | No Write With Response | **RECOMMENDED** | Do not require Write With Response; Centrals will use Write Without Response. |
@@ -881,7 +927,7 @@ The Keepalive Response Output Report characteristic MUST meet these requirements
 
 | Requirement | Level | Description |
 |-------------|-------|-------------|
-| Read Property | **MANDATORY** | Support reads so the Central can poll the last keepalive response value. |
+| Read Property | OPTIONAL | The Peripheral may support reads of the last keepalive response value. A Peripheral that does not keep the last value may answer a read with no value, or may leave out the Read property. |
 | Write Without Response | **MANDATORY** | Accept writes without response for lowest latency. |
 | Report Size | **MANDATORY** | Validate incoming writes are exactly 16 bytes (host UUID). |
 | No Write With Response | **RECOMMENDED** | Do not require Write With Response; Centrals will use Write Without Response. |
@@ -894,7 +940,7 @@ The Keepalive Response Output Report characteristic MUST meet these requirements
 |-------------|-------|-------------|
 | Use Notifications | **MANDATORY** | Send Control reports as notifications on the Input Report characteristic. |
 | Report Format | **MANDATORY** | Send exactly 18 bytes: 2 bytes (x, y) + 16 bytes (4 × uint32 bitfields). |
-| Byte Order | **MANDATORY** | Use little-endian byte order for all packed multi-byte numeric fields in HID reports (e.g., the four `UInt32` bitfields in the Control report and the three `UInt32` bitfields in the Feedback report). This rule does not apply to opaque byte arrays such as the Host UUID in the Keepalive Response report, which has its own canonical byte order (see the Wheelchair Keepalive Response HID section and Appendix D.9). |
+| Byte Order | **MANDATORY** | Use little-endian byte order for all packed multi-byte numeric fields in HID reports (e.g., the four `UInt32` bitfields in the Control report, and the three `UInt32` bitfields and the `UInt32` Odometer in the Feedback report). This rule does not apply to opaque byte arrays such as the Host UUID in the Keepalive Response report, which has its own canonical byte order (see the Wheelchair Keepalive Response HID section and Appendix D.9). |
 | Wait for CCCD Enable | **MANDATORY** | Do not send notifications until the Central has written `0x0001` to the CCCD. |
 
 #### E.3.2 Sending Request Feedback Reports
@@ -926,7 +972,7 @@ If the Output Report characteristic is implemented:
 | Requirement | Level | Description |
 |-------------|-------|-------------|
 | Accept Write Without Response | **MANDATORY** | Process incoming writes on the Output Report characteristic. |
-| Report Format | **MANDATORY** | Expect exactly 19 bytes: 3 × uint32 bitfields + 7 × uint8 fields. |
+| Report Format | **MANDATORY** | Expect exactly 19 bytes: 3 × uint32 bitfields + 2 × uint8 fields (Speed/Profile, Velocity) + 1 × uint32 Odometer + 1 × uint8 reserved field. |
 | Byte Order | **MANDATORY** | Parse multi-byte fields as little-endian. |
 | Stale Feedback Handling | **RECOMMENDED** | If the App or Device has been receiving Feedback reports and the reports stop arriving, it should treat the previously received feedback data as stale and should not rely on it for decision-making or display purposes. |
 
@@ -942,9 +988,9 @@ The Keepalive Response Output Report characteristic is mandatory:
 | Save Host ID (First Connection) | **MANDATORY** | On first-time connection to a Wheelchair host WDI implementation, after receiving the first Keepalive Response report, save the host ID for subsequent connection checks. |
 | Verify Host ID (Subsequent Connections) | **MANDATORY** | On subsequent connections, after receiving the first Keepalive Response report, compare the received host ID against the saved host ID. If the host IDs match, proceed as normal. If they do not match, stop sending all reports (keepalive, control, and request feedback) to trigger a Wheelchair host WDI implementation disconnect. After this particular disconnect delay advertising for 15 seconds. |
 | Clear Host ID Mechanism | **MANDATORY** | Provide a mechanism to clear a saved host ID. |
-| Display Host ID | **RECOMMENDED** | Provide a way for a user to see the host ID. The full 16-byte host UUID shall be displayed (e.g., in standard string form); displaying only a partial form (such as a truncated UUID, hash, or the manufacturer name alone) is not sufficient. |
-| Manufacturer ID Extraction | OPTIONAL | The Peripheral may parse bytes 0–1 of the host UUID as a big-endian 16-bit unsigned integer to obtain the manufacturer ID (see Appendix F). |
-| Display Manufacturer | **RECOMMENDED** | If a manufacturer ID is recognized, the Peripheral may display the manufacturer name in addition to the host ID. The manufacturer name shall not be used as a substitute for displaying the host ID. Treat `0x0000` and unrecognized IDs as "unknown manufacturer" rather than as an error. |
+| Display Host ID | **RECOMMENDED** | Provide a way for a user to see the host ID. The full 16-byte host UUID should be displayed (e.g., in standard string form); displaying only a partial form (such as a truncated UUID, hash, or the manufacturer name alone) is not sufficient. |
+| Manufacturer ID Extraction | OPTIONAL, except as described | The Peripheral may parse bytes 0–1 of the host UUID as a big-endian 16-bit unsigned integer to obtain the manufacturer ID (see Appendix F). Required before the Peripheral interprets or generates `WDI Vendor Specific1` or `WDI Vendor Specific2` bits (see WDI Vendor Specific Bit Interpretation). |
+| Display Manufacturer | **RECOMMENDED** | If a manufacturer ID is recognized, the Peripheral should display the manufacturer name in addition to the host ID. The manufacturer name shall not be used as a substitute for displaying the host ID. Treat `0x0000` and unrecognized IDs as "unknown manufacturer" rather than as an error. |
 
 ### E.4 Keepalive Transmission
 
@@ -1017,12 +1063,17 @@ iOS enforces strict connection parameter requirements. Requests outside these bo
 
 ### E.6 Pairing and Security
 
+Pairing, bonding and encryption are the choice of whoever makes the Peripheral. This specification neither requires nor forbids them, and a Peripheral that uses none of them is compliant. A Central and a Peripheral whose requirements do not match may be unable to work together, even though each complies with this specification.
+
 | Requirement | Level | Description |
 |-------------|-------|-------------|
-| No Pairing Required | **MANDATORY** | The Peripheral SHALL NOT require pairing or bonding to function other than Just Works BLE pairing. |
-| Support Just Works Pairing | **MANDATORY** | The Peripheral SHALL support Just Works BLE pairing. |
-| May Request Pairing | OPTIONAL | The Peripheral MAY request other forms of pairing, but SHALL function with Just Works BLE pairing. |
-| No Encryption Required | **MANDATORY** | The Peripheral SHALL NOT require encryption on the Input or Output Report characteristics. |
+| Maker's Choice | OPTIONAL | The Peripheral MAY require pairing by any method, bonding, encryption on any of its characteristics, or any combination of these. The Peripheral MAY also require none of them. |
+| Initiating and Responding | OPTIONAL | The Peripheral MAY request pairing and MAY respond to pairing initiated by the Central. |
+| Just Works Pairing | **RECOMMENDED** | The Peripheral SHOULD support Just Works BLE pairing, so that Centrals and Peripherals from different manufacturers share one method that needs no display or keypad. A Peripheral whose security policy calls for a stronger method is not required to accept Just Works. |
+| Unmet Requirements | OPTIONAL | If a Central does not meet the Peripheral's security requirements, the Peripheral MAY withhold its reports, including Keepalive reports, or MAY disconnect. This is an exception to the keepalive requirement, as a host ID mismatch is (see E.3.6). A Peripheral that has not yet sent a Keepalive report cannot count on the keepalive timeout to end the connection, because the Central enforces it only after the first Keepalive report (see D.6). If the Central disconnects because the Peripheral does not meet the Central's requirements (see C.4), the Peripheral handles it like any other disconnect (see E.7). |
+| Document Requirements | **MANDATORY** | The maker of a Peripheral that requires pairing, bonding or encryption SHALL state those requirements in its vendor document or product documentation. |
+| Host ID Check and Pairing | **INFORMATIONAL** | The host ID check (see E.3.6) relies on the Keepalive and Keepalive Response reports. If those reports can only be exchanged after pairing, the App or Device cannot check the host ID until pairing is complete, and a user may be asked to pair with a host that the App or Device then refuses. |
+| Pairing and Keepalive Timing | **INFORMATIONAL** | The Central's keepalive timeout keeps running during pairing (see C.4). Once the Peripheral has sent its first Keepalive report, it has to keep sending reports while pairing completes. |
 
 ### E.7 Disconnect Handling
 
@@ -1031,6 +1082,7 @@ iOS enforces strict connection parameter requirements. Requests outside these bo
 | Resume Advertising | **MANDATORY** | Upon disconnect, resume advertising to allow reconnection. |
 | Host ID Mismatch Advertising Delay | **MANDATORY** | After a disconnect triggered by a host ID mismatch, delay advertising for 15 seconds before resuming. |
 | Clear CCCD State | **RECOMMENDED** | Reset notification enable state on disconnect; wait for Central to re-enable after reconnection. |
+| Notification State With Bonding | **INFORMATIONAL** | Where a bond exists, a platform may keep the notification enable state between connections by itself. The Central still enables notifications on every connection (see D.1). |
 | Persist User State | **RECOMMENDED** | Maintain application state (e.g., joystick calibration) across disconnects if appropriate. |
 
 ### E.8 Error Handling
@@ -1038,6 +1090,7 @@ iOS enforces strict connection parameter requirements. Requests outside these bo
 | Scenario | Required Action |
 |----------|-----------------|
 | CCCD not enabled | Do not send notifications; wait for Central to enable |
+| Central does not meet the Peripheral's security requirements | Withhold reports or disconnect (see E.6); resume advertising after a disconnect |
 | Write received with wrong size | Discard, optionally log warning |
 | Connection lost | Resume advertising |
 | Notification send fails | Log warning, retry on next report cycle |
@@ -1051,30 +1104,45 @@ A compliant Wheelchair HID BLE Peripheral implementation MUST:
 2. Use connectable undirected advertising
 3. Implement the Input Report characteristic with Notify property and CCCD
 4. Send Control reports as exactly 18 bytes in little-endian format
-5. Send Request Feedback reports as exactly 1 byte (if implemented)
-6. Send Keepalive reports as exactly 1 byte
+5. Send Request Feedback reports as exactly 1 byte with value `0x01`, on a characteristic with Notify property and CCCD (if implemented)
+6. Send Keepalive reports as exactly 1 byte with value `0x01`
 7. Wait for CCCD enable before sending notifications
-8. Not require pairing, bonding, or encryption other than Just Works BLE pairing
-9. Accept Write Without Response on Output Report characteristic (if implemented)
+8. State any pairing, bonding or encryption requirements in its vendor document or product documentation (see E.6)
+9. Accept Write Without Response on Output Report characteristic (if implemented), expecting Feedback reports of exactly 19 bytes parsed as little-endian
 10. Resume advertising upon disconnect
-11. A minimum of 100ms must elapse after sending a Control report before sending a Release report
-12. Implement Keepalive Input Report characteristic
+11. Wait a minimum of 100ms after sending a Control report before sending a Release report
+12. Implement Keepalive Input Report characteristic with Notify property and CCCD
 13. Send a Keepalive report every ~233ms; sending a control or request feedback report resets the keepalive timer (control reports and request feedback reports are not constrained by the 233ms keepalive interval; control reports may be sent at any rate subject to release report timing requirements and request feedback reports have their own recommended interval)
 14. Implement Keepalive Response Output Report characteristic
-15. Accept Keepalive Response reports (16-byte host UUID) from the Central
+15. Accept Keepalive Response reports (16-byte host UUID) from the Central, and validate that each write is exactly 16 bytes
 16. Use the host UUID from the Keepalive Response to identify the Wheelchair host WDI implementation
 17. On first-time connection, save the host ID after receiving the first Keepalive Response report
 18. On subsequent connections, compare received host ID against saved host ID; if mismatch, stop sending all reports to trigger disconnect
 19. After a host ID mismatch disconnect, delay advertising for 15 seconds
 20. Provide a mechanism to clear a saved host ID
+21. Implement the Wheelchair HID Service as a primary service (see E.2.1)
+22. Support the Read property on every Input Report characteristic it implements (see E.2.3 to E.2.5)
+23. Continue operation whether the Central accepts or rejects a connection parameter request (see E.5.1)
+24. Extract the manufacturer ID before interpreting or generating vendor-specific bits (see E.3.6)
 
 A compliant implementation SHOULD:
 
-21. Implement Output Report characteristic to receive feedback
-22. Implement Request Feedback Input Report characteristic to request feedback from the Central
-23. Provide a way for a user to see the host ID; the full 16-byte host UUID shall be displayed (the manufacturer name alone is not sufficient)
-24. If feedback reports have been received and stop arriving, treat previously received feedback data as stale
-25. If a recognized manufacturer ID is present in bytes 0–1 of the host UUID, display the manufacturer name in addition to the host ID (the manufacturer name shall not be used in place of the host ID) (see Appendix F)
+25. Implement Output Report characteristic to receive feedback
+26. Implement Request Feedback Input Report characteristic to request feedback from the Central
+27. Provide a way for a user to see the host ID; the full 16-byte host UUID should be displayed (the manufacturer name alone is not sufficient)
+28. If feedback reports have been received and stop arriving, treat previously received feedback data as stale
+29. If a recognized manufacturer ID is present in bytes 0–1 of the host UUID, display the manufacturer name in addition to the host ID (the manufacturer name shall not be used in place of the host ID) (see Appendix F)
+30. Support Just Works BLE pairing (see E.6)
+31. Set the General Discoverable flag in advertising data (see E.1.1)
+32. Use an advertising interval of 100-200ms when the app is active (see E.1.3)
+33. Continue advertising in the background if the platform allows (see E.1.3)
+34. Validate that incoming Feedback writes are exactly 19 bytes (see E.2.6)
+35. Avoid requiring Write With Response on the two Output Report characteristics; Centrals use Write Without Response (see E.2.6 and E.2.7)
+36. Request a connection interval of 15-30ms (see E.5.1)
+37. Reset the notification enable state on disconnect, and wait for the Central to enable notifications again after reconnection (see E.7)
+38. Maintain application state (e.g., joystick calibration) across disconnects if appropriate (see E.7)
+
+This summary covers Appendix E. The tables in that appendix are authoritative: a requirement marked MANDATORY there applies whether or not it is listed here. The requirements in the main sections and in Appendix F apply as well.
 
 ---
 
@@ -1084,7 +1152,7 @@ A compliant implementation SHOULD:
 
 The first two bytes of the host UUID (bytes 0–1 of the Keepalive Response report payload) encode a 16-bit manufacturer ID in big-endian order. This identifies the wheelchair manufacturer that produced the Wheelchair host WDI implementation. Apps and Devices may extract this value to display the manufacturer name, filter known hosts, or apply manufacturer-specific behavior.
 
-The remaining 14 bytes of the host UUID provide cryptographic uniqueness across hosts from the same manufacturer, while preserving the RFC 4122 version 4 and variant markers (see Host UUID Requirements in the Wheelchair Keepalive Response HID section).
+The remaining 14 bytes of the host UUID provide uniqueness across hosts from the same manufacturer, while preserving the RFC 4122 version 4 and variant markers (see Host UUID Requirements in the Wheelchair Keepalive Response HID section).
 
 ### Format
 
@@ -1121,7 +1189,7 @@ Requests for assignment of a manufacturer ID may be submitted to the maintainers
 
 | Requirement | Level | Description |
 |-------------|-------|-------------|
-| Parse Manufacturer ID | OPTIONAL | Apps and Devices may parse bytes 0–1 of the host UUID as a big-endian 16-bit unsigned integer to obtain the manufacturer ID. |
+| Parse Manufacturer ID | OPTIONAL, except as described | Apps and Devices may parse bytes 0–1 of the host UUID as a big-endian 16-bit unsigned integer to obtain the manufacturer ID. Required before an App or Device interprets or generates `WDI Vendor Specific1` or `WDI Vendor Specific2` bits (see WDI Vendor Specific Bit Interpretation). |
 | Display Manufacturer | **RECOMMENDED** | When a recognized manufacturer ID is present, Apps and Devices should display the manufacturer name in addition to the host ID. The manufacturer name shall not be used as a substitute for displaying the host ID. |
 | Handle Unknown IDs | **MANDATORY** | Apps and Devices shall treat `0x0000` and any unrecognized manufacturer ID as "unknown manufacturer" rather than as an error. The registry may grow over time, so unrecognized IDs are expected. |
 | Do Not Use For Identity | **MANDATORY** | Apps and Devices shall continue to use the full 16-byte host UUID, not the manufacturer ID alone, for host identity (save / compare per the Keepalive section). |
@@ -1137,6 +1205,8 @@ Requests for assignment of a manufacturer ID may be submitted to the maintainers
 ---
 
 ## Version History
+- 3.4 The Odometer in the Wheelchair Feedback HID report is now a UInt32 holding the lifetime distance traveled by the wheelchair in meters, where 3.3 had a UInt8 with no defined unit. The Odometer occupies bytes 14–17 of the Feedback report payload, in little-endian byte order: the byte that held the UInt8 Odometer and the three reserved bytes that followed it. One reserved byte remains, where 3.3 had four. The velocity units were changed to m/s from mph. The Feedback report size is unchanged at 19 bytes, so the default BLE MTU remains sufficient (D.5). Added the Odometer section: 1 count is 1 meter, a fraction of a meter is rounded down, 0 is unknown or unavailable, forward and reverse travel both add, and the value stays at `0x7FFFFFFF` and does not wrap. Bit 31 of the Odometer is not usable and shall be 0, as for every 32-bit field in the Feedback report. Updated the Feedback report in the descriptor in Appendix A: the Odometer is declared as one 32-bit field with a Logical Maximum of `0x7FFFFFFF`, and usages `0x37` to `0x39` (Reserved2 to Reserved4) are no longer used. Updated the Report Format row in E.3.5, and added the Odometer to the examples in the Byte Order row of E.3.1. No other report changed. An App or Device written for 3.3 still receives a 19-byte Feedback report and reads the low byte of the Odometer where the UInt8 Odometer was. A Wheelchair host WDI implementation that sent 0 for the Odometer and the reserved bytes under 3.3 sends a valid 3.4 report, with the Odometer unknown. Bytes 2–15 of the host UUID may be cryptographically random or derived from a unique hardware identifier of the host; the RFC 4122 version 4 and variant markers are kept, and the host UUID still remains constant for the lifetime of the Wheelchair host WDI implementation. To match, the host UUID is now called unique where 3.3 called it cryptographically unique, and it shall have the form of an RFC 4122 version 4 UUID where 3.3 said it shall be a valid RFC 4122 version 4 (random) UUID. The Read property of the Output Report (Feedback) and Output Report (Keepalive Response) characteristics is now optional, where 3.3 required it (D.2, E.2.2, E.2.6, E.2.7, E.9). The Read property of the Input Report characteristics is still required. Clarified that the manufacturer ID has to be extracted before vendor-specific bits are interpreted or generated, as the WDI Vendor Specific Bit Interpretation sections already required (E.3.6, E.9, Appendix F). Clarified that resuming the scan after a disconnect is mandatory and that only resuming it immediately is recommended (C.3). The D.8 row for a failed notification enable on Input Report (Control) or Keepalive now allows for the row on required security. The SHOULD lists in D.10 and E.9 now list every requirement marked RECOMMENDED in Appendices C, D and E; this adds no requirement. Items 5, 6, 12 and 15 of the MUST list in E.9 now name three details that the tables of Appendix E already made mandatory: the Notify property and CCCD of the Keepalive and Request Feedback characteristics, the value `0x01` of a Keepalive and a Request Feedback report, and the check that a Keepalive Response write is exactly 16 bytes. D.9 no longer names `System.Guid` among its examples of UUID libraries, because its byte-array form does not keep the big-endian byte order for the first three groups of a UUID.
+- 3.3 Pairing, bonding and encryption are now the choice of each manufacturer or maker, for Centrals and Peripherals alike. The specification no longer requires or forbids any of them. Removed the requirements that a Central shall not require bonding, shall accept unencrypted connections, shall support and initiate Just Works BLE pairing, and shall not require other forms of pairing (C.4). Removed the requirements that a Peripheral shall not require pairing or bonding other than Just Works BLE pairing, shall support and function with Just Works BLE pairing, and shall not require encryption on the Input or Output Report characteristics (E.6). Just Works BLE pairing is now recommended for both. A manufacturer that requires pairing, bonding or encryption shall state those requirements in its vendor document or product documentation. A Central and a Peripheral whose requirements do not match may be unable to work together, and either one may decline, withhold its reports or disconnect when its requirements are not met. Automatic Operation (C.0) now allows for the implementation's security policy. A Central may establish required security before it enables notifications, may enable notifications in any order, and may wait to enable them (D.1, D.8). D.8 now separates a failed notification enable on Request Feedback, which D.1 already let the Central continue without. Added informational notes on keepalive timing during pairing (C.4, E.6), on the host ID check when reports are protected (E.6), and on notification state where a bond exists (E.7). Added security rows to the error tables in D.8 and E.8. Bit 31 of every 32-bit field in the Control and Feedback reports is now not usable and shall be 0, because the descriptor in Appendix A declares a Logical Maximum of `0x7FFFFFFF` for those fields and a value with bit 31 set lies outside it. No function was assigned to bit 31 in 3.2. The placeholder "Seat Reserved for future use2" moved from Control Standard1 bit 31 to Control Standard2 bit 1, which was reserved. The vendor specific text now speaks of bits 1–30 (Control) and bits 0–30 (Feedback). Completed the summaries in D.10 and E.9 with mandatory requirements that the tables already contained (D.3, D.7, E.2.1, E.2.3 to E.2.7, E.3.5, E.5.1) and stated that the tables are authoritative; the items in D.10 after item 3 and the recommended items in E.9 are renumbered. The Display Manufacturer row in E.3.6 now says "should", to match its RECOMMENDED level and Appendix F. The full 16-byte host UUID should now be displayed, where 3.2 said it shall be: the wording changed in the Keepalive section, in the Display Host ID row of E.3.6 and in E.9, which already listed it as recommended. To match, the Manufacturer ID Extraction section now requires the full host UUID for save and compare, and no longer for display. The Disconnects section no longer says "or any other HID": the Wheelchair host WDI implementation shall handle every disconnect from Wheelchair HID. Editorial fixes: the Release Report heading is now a subsection of Wheelchair Control HID, and two table cells for Headlights are repaired. An implementation that complied with 3.2 also complies with 3.3, provided it does not use bit 31 of a 32-bit field.
 - 3.2 The first two bytes of the host UUID in the Keepalive Response report now encode a 16-bit manufacturer ID (big-endian). The remaining 14 bytes continue to provide cryptographic uniqueness. Clarified that the host UUID is transmitted in big-endian / network byte order. The Host UUID remains a valid RFC 4122 version 4 UUID. Apps and Devices may extract the manufacturer ID to identify the wheelchair manufacturer. Added Appendix F: Manufacturer IDs, with reserved values (`0x0000` unknown, `0x0001`–`0x000A` testers, `0x10A5` reserved due to conflict with the service UUID base), an assignment registry, and initial assignments (`0x000B` LUCI Mobility, Inc.; `0x000C` LifeDrive Mobility, LLC). Clarified throughout that the manufacturer name shall not be used as a substitute for displaying the host ID — Apps and Devices should display the full 16-byte host UUID, and may display the manufacturer name in addition. Updated Keepalive section, Wheelchair Keepalive Response HID section, and Appendices D and E. Scoped the "little-endian for multi-byte fields" rule in E.3.1 to packed numeric fields, and revised Appendix D.9 to distinguish BLE framing UUIDs (little-endian) from application-payload UUIDs (big-endian / canonical RFC 4122). Extracted LUCI vendor-specific bit assignments (Control `WDI Vendor Specific1` bits 1–2 and Feedback `WDI Vendor Specific1` bits 0–3) into a separate vendor document (`luci.md`); the corresponding bit positions in the main spec are now Reserved for future use. Added a `### WDI Vendor Specific Bit Interpretation` subsection to both the Wheelchair Control HID and Wheelchair Feedback HID sections, clarifying that Vendor Specific bits form a per-manufacturer namespace — every manufacturer has full independent access, including pairing the Modifier bit (in Control) with their own bit assignments per the `0+X` convention used in Standard1, with the manufacturer defining what those pairings mean — and that the 16-bit manufacturer ID in the Host UUID identifies which manufacturer's vendor document applies.
 - 3.1 Revised recommended Request Feedback Report interval to greater than 0.750 seconds.
 - 3.0 Control reports and request feedback reports now reset the host's 257ms keepalive timeout timer, in addition to keepalive reports. On the app/device side, sending a control report or request feedback report resets the 233ms keepalive transmission timer, reducing unnecessary keepalive transmissions during active control. Changed disconnect threshold from 2 consecutive missed keepalives to 3 consecutive report timeouts. On host ID mismatch, the app or device shall now stop sending all reports (keepalive, control, and request feedback), not just keepalive reports. Added recommendation that apps and devices should treat feedback data as stale if feedback reports stop arriving. Updated Keepalive section, Wheelchair Feedback HID section, and Appendices D and E.

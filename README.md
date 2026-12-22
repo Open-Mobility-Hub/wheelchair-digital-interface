@@ -16,13 +16,13 @@ WDI currently offers multiple complementary interface paths. Pick the path that 
 | Interface | Best for | Typical builder | Spec |
 |-----------|----------| ----------------|------|
 | **USB HID** | Adapting off-the-shelf gamepads, keyboards, and existing accessible input devices to drive a wheelchair | Accessible-tech makers, gaming-controller adapters, clinicians evaluating drive options | [USB mapping](/docs/usb/wdi-usb-interface.md) |
-| **BLE HID** | Same use cases as USB, but wireless | Wireless input device makers | [BLE mapping](/docs/ble/wdi-ble-interface.md) |
+| **Bluetooth HID** | Same use cases as USB, but wireless over Bluetooth Classic or Bluetooth LE | Wireless input device makers | [Bluetooth mapping](/docs/ble/wdi-ble-interface.md) |
 | **Wheelchair HID** | Purpose-built apps and devices that want **two-way** communication — sending control input *and* receiving wheelchair state | App developers building wheelchair-aware experiences, researchers needing telemetry, advanced control devices | [Wheelchair HID spec](/docs/wheelchair/wheelchair-hid.md) |
 
-Use USB or BLE HID when you want a commercial gamepad, adaptive switch, or keyboard to control a chair. Use Wheelchair HID when you're building an app or device that needs the wheelchair to talk back — for richer user feedback, smarter UIs, or research data.
+Use USB or Bluetooth HID when you want a commercial gamepad, adaptive switch, or keyboard to control a chair. Use Wheelchair HID when you're building an app or device that needs the wheelchair to talk back — for richer user feedback, smarter UIs, or research data.
 
 ### Get Started in 5 Minutes
-* Try the [Compatibility Tester](/tester-util/standard-hid-tester.html) with a USB or BLE gamepad you already own — see live HID events translated into wheelchair commands.
+* Try the [Compatibility Tester](/tester-util/standard-hid-tester.html) with a USB or Bluetooth gamepad you already own — see live HID events translated into wheelchair commands.
 * Skim [What is Controlled on a Wheelchair](#what-is-controlled-on-a-wheelchair) to see the WDI command surface.
 * Pick your spec from the table above.
 * Check the [list of known host-side implementations](/docs/implementations/implementations.md) to see which chairs you can target today.
@@ -121,18 +121,18 @@ There are two separate compatibility testers depending on whether you are using 
 
 [A web-based testing tool for verifying compatibility with the WDI wheelchair HID](/tester-util/wheelchair-hid-tester.html) 
 
-Both testers display raw HID events from alongside the translated wheelchair commands they would produce. They have been tested with devices connected via USB and BLE. This site uses additional libraries on top of HID so off-the-shelf gamepads and keyboards work correctly.
+Both testers display raw HID events alongside the translated wheelchair commands they would produce. The gamepad/keyboard tester works with devices connected via USB or Bluetooth (Classic or LE) that are paired with your computer. The Wheelchair HID tester connects to devices over USB, or over Bluetooth LE using Web Bluetooth. This site uses additional libraries on top of HID so off-the-shelf gamepads and keyboards work correctly.
 
 ### USB
 For making commercial gaming controllers, keyboards, and other accessible input devices control a wheelchair over USB. [USB mapping and implementation guidance](/docs/usb/wdi-usb-interface.md)
 
 ### Bluetooth
-The same use cases as USB, wirelessly over Bluetooth Low Energy. [BLE mapping and implementation guidance](/docs/ble/wdi-ble-interface.md)
+The same use cases as USB, wirelessly over Bluetooth. Standard HID devices may connect using either Bluetooth Classic (the HID Profile) or Bluetooth Low Energy (HID over GATT); which a host supports is up to the implementation. [Bluetooth mapping and implementation guidance](/docs/ble/wdi-ble-interface.md)
 
 ### Wheelchair HID (Bidirectional)
-The Wheelchair HID is a specification for **bidirectional** communication between a wheelchair host and a Bluetooth LE or USB connected app or device. It defines HID descriptors for apps and devices to send control input, request feedback, and exchange keepalive messages with a wheelchair host, and for the host to report wheelchair state — including speed setting, profile, mode (drive/seating), velocity in mph, blinker/headlight/hazard state, and movement-restriction state — back to connected apps and devices.
+The Wheelchair HID is a specification for **bidirectional** communication between a wheelchair host and a Bluetooth LE or USB connected app or device. Bluetooth Classic is not used for Wheelchair HID. It defines HID descriptors for apps and devices to send control input, request feedback, and exchange keepalive messages with a wheelchair host, and for the host to report wheelchair state — including speed setting, profile, mode (drive/seating), velocity in mph, blinker/headlight/hazard state, and movement-restriction state — back to connected apps and devices.
 
-It is purpose-built for power wheelchairs and extends WDI beyond what USB/BLE HID alone offer:
+It is purpose-built for power wheelchairs and extends WDI beyond what standard USB/Bluetooth HID alone offer:
 * **Two-way data** — apps can show the user what the chair is doing, and adapt their UI to chair state.
 * **Host identification** — a cryptographically unique host UUID is exchanged via keepalive responses so an app can recognize a specific chair across reconnections.
 * **Mandatory keepalive** — defined timing ensures the chair safely stops driving if an app or device goes silent.
